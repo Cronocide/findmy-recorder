@@ -1,5 +1,5 @@
-FROM python:3.12 AS python
-ENV PROJ_NAME=python-tool
+FROM python:3.14 AS python
+ENV PROJ_NAME=findmy-recorder
 
 # Copy project files
 ADD ./ /$PROJ_NAME

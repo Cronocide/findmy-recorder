@@ -1,14 +1,11 @@
-# cicd-template
+# findmy-recorder
 
-Template repository for Docker image creation and deployment.
-[![Build Status](https://jenkins.cronocide.net/buildStatus/icon?job=git.cronocide.net%2Fcicd-template%2Fmaster&subject=Jenkins%20Build)](https://jenkins.cronocide.net/job/git.cronocide.net/job/cicd-template/job/master/)
+Record FindMy positions from your Apple account
 
-# Deployment Checklist
+[![Build Status](https://jenkins.cronocide.net/buildStatus/icon?job=git.cronocide.net%2Ffindmy-recorder%2Fmaster&subject=Jenkins%20Build)](https://jenkins.cronocide.net/job/git.cronocide.net/job/findmy-recorder/job/master/)
 
-* Add Jenkins user to project as a Developer in Git
-* Write the description in the Jenkinsfile env variable
-* Add a private Github push mirror
-* Add `?job=` to the webhook for Jenkins
-* Update the Jenkins build badge URL
-* Rename the project in the README
-* Delete this checklist from the README
+_Written by Claude._
+
+# Credits
+
+Thank you [@zerotistic](https://github.com/zerotistic) for your [write-up](https://zerotistic.blog/posts/find-my-people-linux/) on fetching FindMy locations.
