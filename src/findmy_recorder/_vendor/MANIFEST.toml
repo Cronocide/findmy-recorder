@@ -1,0 +1,207 @@
+# Provenance for every vendored file.
+#
+# `sha256` is the digest of the file *as fetched from upstream*, before the local
+# modifications listed in `changes` were applied. To re-verify, fetch the pinned commit
+# and hash the original path.
+#
+# A vendored file with an unrecorded modification is a bug. When adding a file here,
+# update NOTICE too.
+
+[[project]]
+name = "pypush"
+url = "https://github.com/JJTech0130/pypush"
+commit = "6336bba82697b838497ffd774f23e5640c877a85"
+license = "SSPL-1.0"
+license_file = "pypush/LICENSE"
+vendored_at = "2026-08-20"
+notes = """
+Pre-rewrite pypush. Targets Python ~3.10 and pulls requests/rich/prompt_toolkit for its
+CLI; those import paths are stripped throughout. Upstream is unmaintained — this copy is
+now ours to maintain.
+"""
+
+# --------------------------------------------------------------------- licence
+
+[[file]]
+path = "pypush/LICENSE"
+upstream_path = "LICENSE"
+sha256 = "f755050fe183fe1dab3e2ca447fb08174ff02df8eb4153d001ca30c0653f9996"
+changes = "none — verbatim"
+
+# ------------------------------------------------------------------ phase 1
+
+[[file]]
+path = "pypush/emulated/nac.py"
+upstream_path = "emulated/nac.py"
+sha256 = "4690fadf1d46820d92fa28929478d5201bceb905820d07f8bc6d3a35efc343fc"
+purpose = "NAC validation data: drives the emulated IMDAppleServices."
+changes = """
+1. Removed BINARY_PATH, BINARY_URL and load_binary(). IMDAppleServices is Apple's
+   proprietary code and is never shipped here; auth/nac.py downloads it into
+   FINDMY_STATE_DIR, verifies the SHA-1, and passes the bytes in (plan §2.2).
+   Added verify_binary() to keep the digest check in this file.
+2. FAKE_DATA was loaded at import time from "emulated/data.plist", relative to the
+   process working directory. Replaced with a lazy, package-relative _fake_data().
+3. get_cert() and get_session_info() used requests with verify=False. Both now take an
+   injected fetch/post callable; the URLs are unchanged module constants.
+4. load_nac() and generate_validation_data() take the binary bytes and the HTTP
+   callables as parameters.
+5. Removed the __main__ demo block.
+No change to the Unicorn hooks, the call addresses (0xB1DB0 / 0xB1DD0 / 0xB1DF0), or the
+CoreFoundation shims — that is the load-bearing part.
+"""
+
+[[file]]
+path = "pypush/emulated/jelly.py"
+upstream_path = "emulated/jelly.py"
+sha256 = "8335f45e9971566e9803a14270e65aa7a1b8db083456930f17ca467e155cbeb8"
+purpose = "Unicorn x86-64 engine wrapper: Mach-O loading, symbol hooking, malloc."
+changes = "none — verbatim"
+
+[[file]]
+path = "pypush/emulated/mparser.py"
+upstream_path = "emulated/mparser.py"
+sha256 = "c5365a6e225a9c69235e06aaad73e7b4a00c21292b4be3894c072607e7b4354c"
+purpose = "Mach-O parser (macholibre by Aaron Stephens, Apache-2.0), used to find the x86-64 slice."
+changes = "none — verbatim"
+
+[[file]]
+path = "pypush/emulated/data.plist"
+upstream_path = "emulated/data.plist"
+sha256 = "8c1244579320c73160fc353b327ccc9c9798b189beb3afb621c20b9496e0ba14"
+purpose = "Fabricated IOKit hardware profile the emulator answers with."
+changes = "none — verbatim"
+notes = "This profile is from 2023. If Apple has tightened validation-data acceptance, this file is the first suspect (plan R1)."
+
+[[file]]
+path = "pypush/albert.py"
+upstream_path = "albert.py"
+sha256 = "0c5dff6bd5d56743ef84aa1ea84f61a7902cb5573c6c95eb6860ac05714209eb"
+purpose = "APNs device activation: FairPlay-signed activation info -> push certificate."
+changes = """
+1. requests replaced with an injected post(url, data) -> bytes callable; verify=False
+   removed with it. The activation URL is unchanged, now a module constant.
+2. generate_push_cert() takes an optional unique_device_id so the daemon can hold the
+   UDID stable across restarts (plan R7) instead of minting a new one per call.
+3. The <Protocol> regex now matches across newlines and raises a named error instead of
+   an AttributeError on None.
+4. Removed the __main__ demo block.
+The FAIRPLAY_PRIVATE_KEY / FAIRPLAY_CERT_CHAIN constants and the activation-info dict
+are untouched.
+"""
+
+[[file]]
+path = "pypush/bags.py"
+upstream_path = "bags.py"
+sha256 = "299ee49b0fe9bf92fb44dbdc466955b43680718b27d75261ed9d83ac50dc0f36"
+purpose = "Signed Apple bag fetch and caching. Endpoint URLs are resolved from here, never hardcoded at call sites (plan R6)."
+changes = """
+1. requests replaced with an injected fetch(url) -> bytes callable. verify=False removed
+   with it — TLS verification is always on and the caller pins the Apple roots
+   (SPEC Stage 3 TLS note).
+2. Added reset_cache() for tests.
+3. Removed the __main__ demo block.
+The three bag URLs and the outer/inner plist unwrapping are unchanged.
+"""
+
+# ------------------------------------------------------------------ phase 2
+
+[[file]]
+path = "pypush/apns.py"
+upstream_path = "apns.py"
+sha256 = "7c2ca4837c43cff4305a52e2e8cf4e6a4f6344f7ae6adb50dc8e325b6cc2e1d7"
+purpose = "APNs binary wire format."
+changes = """
+Reduced to the packet codec: _serialize_field, _serialize_payload, _deserialize_field,
+_deserialize_payload_from_buffer, _get_field, plus COURIER_PORT and ALPN.
+1. Removed the module-level COURIER_HOST computation, which fetched an Apple bag at
+   import time (plan R9).
+2. Removed APNSConnection and IncomingQueue. They are built on tlslite-ng 0.8.0a43,
+   unmaintained since 2021 and not viable on modern Python (plan R3), and are
+   thread-based. Reimplemented on stdlib ssl + asyncio in apns/connection.py.
+3. Removed _deserialize_payload(stream), which blocks reading a socket. The asyncio
+   adapter frames the stream itself and calls _deserialize_payload_from_buffer.
+4. Removed the tlslite version check and the albert/bags imports that came with the
+   connection class.
+The byte layout of the remaining functions is unchanged.
+"""
+
+[[file]]
+path = "pypush/ids/signing.py"
+upstream_path = "ids/signing.py"
+sha256 = "051806334dd647aba5d5b29260d30239e342d72181023fd9e1b5e827f1d48065"
+purpose = "IDS request signing (SPEC Stage 4). The payload layout is the reason this file is vendored."
+changes = """
+1. datetime.now() (naive, local) -> datetime.now(timezone.utc) in generate_nonce(), so
+   the nonce timestamp does not shift with the container timezone.
+2. x-push-nonce and x-auth-nonce* were assigned raw bytes from b64encode(), which is not
+   a valid HTTP header value; both are now .decode()d, matching x-id-nonce.
+_create_payload and _sign_payload are byte-for-byte unchanged.
+"""
+
+[[file]]
+path = "pypush/ids/_helpers.py"
+upstream_path = "ids/_helpers.py"
+sha256 = "10faf4726397aa93a50548a9cbb969aa12706ec1045e524eef84ed03c617cae3"
+purpose = "KeyPair namedtuple, dearmour(), PEM key (de)serialisation."
+changes = """
+Docstring added noting that USER_AGENT and PROTOCOL_VERSION here are iMessage's
+(com.apple.madrid, protocol 1640). Find My uses 1660; first-party code takes its
+constants from ids/_const.py and does not import these two. No functional change.
+"""
+
+[[file]]
+path = "pypush/ids/identity.py"
+upstream_path = "ids/identity.py"
+sha256 = "739ae41a6c6e6c8eafdf49695a4e66a9d9172cca9b1bd972e0231ac882bb6e78"
+purpose = "IDSIdentity: the hand-rolled DER container for public-message-identity-key."
+changes = """
+1. Removed register(). It registers com.apple.madrid with iMessage capability flags.
+   Find My needs the alloy multiplexer with six subservices and NGM v13 client-data
+   (SPEC Stage 4); the two share no body structure. See ids/register.py.
+2. Removed the requests, plistlib, b64decode, signing and _helpers.KeyPair imports that
+   only register() used.
+IDSIdentity.encode()/decode() and the constructor are unchanged.
+"""
+
+# ---------------------------------------------------- fetched but NOT vendored
+
+[[excluded]]
+upstream_path = "ids/profile.py"
+sha256 = "9e1eb3fc306b50a4df95661dac634f02027caee1b6ff24025e61da486350238b"
+reason = """
+Listed for vendoring in the plan, then dropped after reading it. _auth_token_request()
+uses the legacy password login against profile.ess.apple.com, which SPEC Stage 1 records
+as dead (status 5000/5068). get_auth_cert() builds its CSR with
+CertificateSigningRequestBuilder and SHA-256, but SPEC Stage 3 requires a manually
+constructed PKCS#10 with a SHA-1 signature, a SHA-1-derived CN, empty attributes, and a
+gzipped XML plist body — a different request. get_handles() is three lines over the
+vendored signing helper. All three are reimplemented in ids/certs.py and ids/register.py.
+"""
+
+[[excluded]]
+upstream_path = "ids/query.py"
+sha256 = "7aa0b296e398e708c95004c6ab808e5ccc67a421e47e413f0d853ceaf520e0d1"
+reason = """
+Listed for vendoring in the plan, then dropped after reading it. It is a thin wrapper
+that drives the synchronous tlslite APNSConnection removed from apns.py, using
+wait_pop_find() to block a thread on the incoming queue. Reimplemented against the
+asyncio connection in ids/directory.py; the request shape (bag key id-query, gzipped
+{"uris": [...]} plist, IDS signature, APNs command 0x0A) carries over.
+"""
+
+[[excluded]]
+upstream_path = "imessage.py"
+reason = "Out of scope per plan §2.1 — iMessage."
+
+[[excluded]]
+upstream_path = "demo.py"
+reason = "Out of scope per plan §2.1 — CLI demo."
+
+[[excluded]]
+upstream_path = "development/"
+reason = "Out of scope per plan §2.1."
+
+[[excluded]]
+upstream_path = "generatenac.py"
+reason = "A __main__ wrapper over emulated/nac.py. auth/nac.py replaces it."

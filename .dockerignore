@@ -1,0 +1,28 @@
+.git/
+.gitignore
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+dist/
+build/
+htmlcov/
+.coverage*
+docs/
+Jenkinsfile
+build.sh
+docker-compose*.yml
+*.log
+*.tmp
+*.bak
+
+# Never let a locally-cached copy of Apple's proprietary NAC binary reach the
+# build context — it must not be baked into an image. See docs/IMPLEMENTATION_PLAN.md §2.2.
+IMDAppleServices
+data/
+config/

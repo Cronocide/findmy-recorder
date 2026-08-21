@@ -1,0 +1,93 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "findmy-recorder"
+version = "0.1.0"
+description = "Record Find My People positions from your Apple account"
+readme = "README.md"
+requires-python = ">=3.12,<3.15"
+license = "LicenseRef-SSPL-1.0"
+license-files = ["LICENSE", "NOTICE"]
+authors = [{ name = "Cronocide" }]
+keywords = ["findmy", "apple", "location", "dawarich"]
+classifiers = [
+  "Environment :: No Input/Output (Daemon)",
+  "Intended Audience :: End Users/Desktop",
+  "Programming Language :: Python :: 3",
+  "Topic :: Utilities",
+]
+dependencies = [
+  "findmy==0.10.1",
+  "click>=8.1",
+  "aiohttp>=3.9",
+  "cryptography>=42",
+  "unicorn>=2.0",
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=8",
+  "pytest-asyncio>=0.23",
+  "ruff>=0.6",
+  "mypy>=1.11",
+]
+
+[project.scripts]
+findmy-recorder = "findmy_recorder.cli:main"
+
+[project.entry-points."findmy_recorder.exporters"]
+jsonl = "findmy_recorder.exporters.jsonl:JsonlExporter"
+dawarich = "findmy_recorder.exporters.dawarich:DawarichExporter"
+
+[tool.hatch.build.targets.wheel]
+# Everything under the package directory ships, including the non-Python files the
+# runtime needs: data/apple_roots.pem, _vendor/pypush/emulated/data.plist,
+# _vendor/MANIFEST.toml, and _vendor/pypush/LICENSE.
+packages = ["src/findmy_recorder"]
+
+[tool.hatch.build.targets.sdist]
+include = ["src/", "tests/", "LICENSE", "NOTICE", "README.md", "pyproject.toml"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+markers = [
+  "live: requires a real Apple account and network access (deselected by default)",
+]
+addopts = "-m 'not live'"
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+# Upstream style must not fight our linter.
+extend-exclude = ["src/findmy_recorder/_vendor"]
+
+[tool.ruff.lint]
+# BLE/S/SLF/T20 are selected so the `# noqa` directives explaining each deliberate
+# broad-except, SHA-1 use, and private-attribute read are real rather than decorative.
+select = ["E", "F", "W", "I", "UP", "B", "C4", "SIM", "RUF", "BLE", "S", "SLF", "T20"]
+ignore = [
+  "B008",     # click's option objects are built in defaults by design
+  "B027",     # Exporter.startup/close are optional hooks, deliberately not abstract
+  "RUF001",   # protocol docs use ‖, —, and × on purpose
+  "RUF002",
+  "RUF003",
+  "S101",     # asserts in tests
+]
+
+[tool.ruff.lint.per-file-ignores]
+# S105/S106/S107: test fixtures name tokens and use obvious placeholder values.
+"tests/*" = ["S101", "SLF001", "S311", "S324", "S105", "S106", "S107"]
+
+[tool.mypy]
+python_version = "3.12"
+packages = ["findmy_recorder"]
+mypy_path = "src"
+ignore_missing_imports = true
+exclude = ["src/findmy_recorder/_vendor/"]
+
+[[tool.mypy.overrides]]
+module = "findmy_recorder._vendor.*"
+ignore_errors = true

@@ -1,0 +1,77 @@
+findmy-recorder
+Copyright © 2026 Cronocide
+
+This program is licensed under the Server Side Public License, Version 1.
+See the LICENSE file for the full terms.
+
+Note the obligations of SSPL §13: if you offer the functionality of this
+program to third parties as a service, you must make the complete Service
+Source Code available under the same license.
+
+
+THIRD-PARTY COMPONENTS
+======================
+
+This project incorporates and adapts source from the projects below. Vendored
+files live under `src/findmy_recorder/_vendor/` and retain their upstream
+copyright headers and license text.
+
+--------------------------------------------------------------------------
+pypush — https://github.com/JJTech0130/pypush
+Commit 6336bba82697b838497ffd774f23e5640c877a85 (pre-rewrite)
+Copyright © JJTech0130 and pypush contributors
+License: Server Side Public License, Version 1
+
+  Vendored files (src/findmy_recorder/_vendor/pypush/):
+    LICENSE
+    albert.py             — Albert device activation / APNs push certificate
+    apns.py               — APNs binary wire format (packet codec only)
+    bags.py               — signed Apple bag fetch and caching
+    emulated/nac.py       — NAC validation-data generation
+    emulated/jelly.py     — Unicorn x86-64 engine wrapper
+    emulated/mparser.py   — Mach-O parser (see macholibre below)
+    emulated/data.plist   — fabricated IOKit hardware profile
+    ids/signing.py        — IDS request signing
+    ids/_helpers.py       — KeyPair, PEM helpers
+    ids/identity.py       — IDSIdentity DER container
+
+  Each file retains its upstream copyright header. Per-file provenance, the
+  upstream SHA-256, and every local modification are recorded in
+  src/findmy_recorder/_vendor/MANIFEST.toml.
+
+  This project's SSPL-1.0 license is inherited from this component.
+
+--------------------------------------------------------------------------
+rustpush — https://github.com/stek29/rustpush
+Commit 82dc6f8342176e4f9171b62354cbdd13eaa18b38
+Copyright © stek29 and rustpush contributors
+License: Server Side Public License, Version 1
+
+  Used as a protocol reference for Find My service registration, the `pair-ec`
+  key-derivation salts, and the SECP224R1 curve selection for shared reports.
+
+--------------------------------------------------------------------------
+FindMy.py — https://github.com/malmeloo/FindMy.py
+Version 0.10.1
+Copyright © 2023 FindMy.py Contributors
+License: MIT
+
+  Used as an installed dependency (not vendored) for GrandSlam authentication,
+  the MobileMe delegate exchange, and anisette header generation.
+
+--------------------------------------------------------------------------
+macholibre — bundled within pypush as `emulated/mparser.py`
+Copyright © Aaron Stephens
+License: Apache License, Version 2.0
+
+  Mach-O parsing used to locate the x86-64 slice during NAC generation.
+
+--------------------------------------------------------------------------
+
+NOT REDISTRIBUTED
+=================
+
+`IMDAppleServices` is proprietary Apple software required for NAC validation-data
+generation. It is NOT included in this repository or in any published container
+image. It is downloaded at runtime into the state volume and verified against a
+pinned SHA-1 digest. See docs/IMPLEMENTATION_PLAN.md §2.2.
